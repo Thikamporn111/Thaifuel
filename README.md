@@ -2,7 +2,7 @@
 
 แดชบอร์ดเชิงโต้ตอบของ Mini Project 1 (Data Visualization and Analytics · ภาคการศึกษาที่ 2/2569)
 
-**เปิดใช้งาน:** https://thikamporn111.github.io/thai-fuel-dashboard/
+**เปิดใช้งาน:** https://thikamporn111.github.io/Thaifuel/
 
 ## ทำอะไรได้บ้าง
 - สลับชนิดน้ำมัน ดีเซล B7 / แก๊สโซฮอล์ 95
