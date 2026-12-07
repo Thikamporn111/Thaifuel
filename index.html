@@ -23,7 +23,7 @@ h2{font-size:24px;font-weight:500;margin:0}h3{font-size:20px;font-weight:500;mar
 .chips{display:flex;gap:6px;margin:12px 0 4px}.chip{flex:1;min-width:0;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 0;text-align:center;cursor:pointer;font-size:10px;color:var(--mut)}
 .chip b{display:block;font-size:13px;color:#fff;font-weight:500}.chip.on{background:var(--mint);color:#3B4A43}.chip.on b{color:#0E0F0C}
 #chart{height:clamp(300px,40vh,480px)}
-.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.card{background:var(--card);border-radius:18px;padding:14px;border:1px solid transparent}.card.sel{border-color:var(--lime)}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.card{background:var(--card);border-radius:18px;padding:14px;border:1px solid transparent;cursor:pointer}.card.sel{border-color:var(--lime)}
 .badge{background:var(--lime);color:#111;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:600}.lock{background:#2E2A44;color:#CFC4FF;border-radius:6px;padding:1px 7px;font-size:11px}
 .kv{display:flex;justify-content:space-between;font-size:12px;color:#CFD0CA;margin-top:10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
 .dots{display:grid;grid-template-columns:repeat(12,1fr);gap:4px;margin:10px 0 6px;max-width:300px}.dots i{aspect-ratio:1;border-radius:50%;background:var(--lime)}.dots i.n{background:none;border:1.5px solid #E9EAE4}.dots i.z{background:#3A3B36}
@@ -110,10 +110,10 @@ function chart(){const F=D.fuel[S.f],y=ser(),c=S.v=='crude'?'#00B894':F.color,lo
   shapes:[{type:'line',x0:sx,x1:sx,yref:'paper',y0:0,y1:1,line:{color:'#D9F46B',width:1,dash:'dot'}}]}),CFG)}
 function cards(){const i=S.i,dots=(g,up)=>{let h='';for(let j=i-23;j<=i;j++){const v=j>0?g(j):null;h+=`<i class="${v==null?'z':up(v)?'':'n'}" title="${j>=0?D.lab[j]+' '+sg(v):''}"></i>`}return h};
  let h=Object.keys(D.fuel).map(k=>{const F=D.fuel[k],r=F.ret[i],p=i?F.ret[i-1]:null,u=F.fund[i];
-  return `<div class="card ${k==S.f?'sel':''}" data-f="${k}"><div style="display:flex;gap:10px;align-items:center"><span class="av" style="background:${F.color}"></span><div><b>${F.name}</b><br><span class="badge">${f2(r)}</span> <span class="mut">บาท/ลิตร</span></div></div>
+  return `<div class="card ${k==S.f&&S.v!='crude'?'sel':''}" data-f="${k}" title="คลิกเพื่อดูกราฟ${F.name}"><div style="display:flex;gap:10px;align-items:center"><span class="av" style="background:${F.color}"></span><div><b>${F.name}</b><br><span class="badge">${f2(r)}</span> <span class="mut">บาท/ลิตร</span></div></div>
   <div class="kv"><span>📈 ${sg(r!=null&&p!=null?r-p:null)} จากเดือนก่อน</span><span>🏭 ${f2(F.exr[i])}</span></div><div class="dots">${dots(j=>F.fund[j],v=>v>=0)}</div>
   <div class="mut">💰 กองทุน ${sg(u)} บาท/ลิตร${u==null?'':u>=0?' · เก็บเงิน':' · อุดหนุน'}</div></div>`}).join('');
- h+=`<div class="card"><div style="display:flex;gap:10px;align-items:center"><span class="av" style="background:#00B894"></span><div><b>น้ำมันดิบ Brent</b><br><span class="badge">${f2(D.crude[i])}</span> <span class="mut">บาท/ลิตร</span></div></div>
+ h+=`<div class="card ${S.v=='crude'?'sel':''}" data-v="crude" title="คลิกเพื่อดูกราฟต้นทุนน้ำมันดิบ"><div style="display:flex;gap:10px;align-items:center"><span class="av" style="background:#00B894"></span><div><b>น้ำมันดิบ Brent</b><br><span class="badge">${f2(D.crude[i])}</span> <span class="mut">บาท/ลิตร</span></div></div>
   <div class="kv"><span>🛢️ ${f2(D.brent[i])} USD/บาร์เรล</span><span>💱 ${f2(D.fx[i])}</span></div><div class="dots">${dots(j=>D.crude[j]==null||D.crude[j-1]==null?null:D.crude[j]-D.crude[j-1],v=>v>=0)}</div>
   <div class="mut">เปลี่ยนจากเดือนก่อน ${sg(i&&D.crude[i]!=null&&D.crude[i-1]!=null?D.crude[i]-D.crude[i-1]:null)} บาท/ลิตร</div></div>`;$('cards').innerHTML=h}
 function side(){const F=D.fuel[S.f],p=P.fuel[S.f],av=a=>a.reduce((x,y)=>x+y)/a.length,mA=av(F.fc.map(r=>r.A)),mB=av(F.fc.map(r=>r.B)),fd=v=>v<0?`กองทุนน้ำมันอุดหนุน ${f2(-v)}`:`เก็บเงินเข้ากองทุนน้ำมัน ${f2(v)}`;
@@ -187,7 +187,7 @@ document.addEventListener('click',e=>{const t=e.target.closest('[data-f],[data-v
  if(t.id=='reset'){resetAll();return render()}
  if(d.sc){if(d.sc=='C'){U[S.f].sc='C'}else resetFuel(S.f,d.sc);return simRender()}
  if(d.k){M.brent=Math.round(P.brent0*d.k*2)/2;if(d.k==1)M.brent=P.brent0;return simRender()}
- if(d.f)S.f=d.f;if(d.v)S.v=d.v;if(d.r)S.r=+d.r;if(d.i)S.i=+d.i;render()});
+ if(d.f){S.f=d.f;if(t.classList.contains('card')&&S.v=='crude')S.v='ret'}if(d.v)S.v=d.v;if(d.r)S.r=+d.r;if(d.i)S.i=+d.i;render()});
 render();$('chart').on('plotly_click',e=>{const j=D.m.indexOf(String(e.points[0].x).slice(0,7));if(j>=0){S.i=j;render()}});
 })();</script>
 </body></html>
