@@ -56,6 +56,7 @@ footer{margin-top:26px;color:var(--mut);font-size:12px;line-height:1.7;border-to
 @container (max-width:1180px){.simgrid{grid-template-columns:330px minmax(0,1fr)}.simgrid .res{grid-column:1/-1}}
 @container (max-width:1000px){.grid{grid-template-columns:56px minmax(0,1fr)}.side{grid-column:1/-1}}
 @container (max-width:720px){.grid,.cards,.simgrid{grid-template-columns:minmax(0,1fr)}.nav{flex-direction:row;justify-self:start;position:static}.chip:nth-child(-n+6){display:none}.simgrid .res{grid-column:auto}}
+.tagA,.tagB{display:inline-grid;place-items:center;width:17px;height:17px;border-radius:5px;font-style:normal;font-size:11px;font-weight:600;color:#fff;vertical-align:1px}.tagA{background:#8B6CF0}.tagB{background:#EC4647}.ab{display:flex;flex-direction:column;gap:3px;font-size:12px;color:#CFD0CA;margin-top:4px}.ab b{color:#fff;font-weight:600}.abx{background:var(--card);border-radius:14px;padding:10px 12px;margin-top:8px;font-size:12px;line-height:1.6;color:#CFD0CA;display:flex;flex-direction:column;gap:6px}.abx b{color:#fff;font-weight:500}.big .two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.big .two div{background:rgba(255,255,255,.65);border-radius:12px;padding:8px 6px;font-size:12px}.big .two b{font-size:24px;display:block;margin:2px 0}.big .gap{font-size:36px;display:block;line-height:1.15}
 </style>
 </head><body><div class="fr">
 <div class="top"><a class="logo" href="#">fuel<span style="color:#fff">watch</span></a>
@@ -65,7 +66,7 @@ footer{margin-top:26px;color:var(--mut);font-size:12px;line-height:1.7;border-to
 <div class="chips" id="chips"></div><div id="chart"></div>
 <h3 style="margin:14px 0 10px">ภาพรวมเดือน <span id="selm"></span></h3><div class="cards" id="cards"></div>
 <div class="mut" style="margin-top:8px">จุด 24 เดือนถึงเดือนที่เลือก: ● ทึบ = กองทุนเก็บเงิน / น้ำมันดิบขึ้น · ○ โปร่ง = กองทุนอุดหนุน / น้ำมันดิบลง · คลิกเดือนบนแถบหรือบนกราฟเพื่อเปลี่ยนเดือน</div></div>
-<div class="side"><h3>พยากรณ์ 3 เดือน <span class="lock">🔒 ค่าของโปรเจกต์</span></h3><div class="mut" id="mdl"></div><div id="fcl"></div><h3 style="margin-top:14px">ช่วงราคาที่เป็นไปได้</h3><div id="rng"></div><div class="big" id="big"></div></div></div>
+<div class="side"><h3>พยากรณ์ 3 เดือน <span class="lock">🔒 ค่าของโปรเจกต์</span></h3><div class="mut" id="mdl" style="margin-top:4px"></div><div class="abx" id="abx"></div><div id="fcl"></div><h3 style="margin-top:14px">ช่วงราคาที่เป็นไปได้</h3><div id="rng"></div><div class="big" id="big"></div></div></div>
 
 <section class="sim" id="sim">
 <div class="simhead"><div><h2>🎛️ ลองพยากรณ์เอง · วิธีสองขั้น</h2>
@@ -115,10 +116,16 @@ function cards(){const i=S.i,dots=(g,up)=>{let h='';for(let j=i-23;j<=i;j++){con
  h+=`<div class="card"><div style="display:flex;gap:10px;align-items:center"><span class="av" style="background:#00B894"></span><div><b>น้ำมันดิบ Brent</b><br><span class="badge">${f2(D.crude[i])}</span> <span class="mut">บาท/ลิตร</span></div></div>
   <div class="kv"><span>🛢️ ${f2(D.brent[i])} USD/บาร์เรล</span><span>💱 ${f2(D.fx[i])}</span></div><div class="dots">${dots(j=>D.crude[j]==null||D.crude[j-1]==null?null:D.crude[j]-D.crude[j-1],v=>v>=0)}</div>
   <div class="mut">เปลี่ยนจากเดือนก่อน ${sg(i&&D.crude[i]!=null&&D.crude[i-1]!=null?D.crude[i]-D.crude[i-1]:null)} บาท/ลิตร</div></div>`;$('cards').innerHTML=h}
-function side(){const F=D.fuel[S.f];$('mdl').textContent=F.name+' · ขั้นที่ 1 ใช้โมเดล '+F.model;
- $('fcl').innerHTML=F.fc.map(r=>`<div class="item"><span class="av" style="background:${F.color};display:grid;place-items:center;font-size:11px">${r.lab.split(' ')[0]}</span><div style="flex:1"><b style="font-size:13px">${r.lab}</b><div class="mut">A ${f2(r.A)} · B ${f2(r.B)}</div></div><span class="badge">${sg(r.B-r.A)}</span></div>`).join('');
- $('rng').innerHTML=Object.values(D.fuel).map(G=>`<div class="item"><span class="av" style="background:${G.color}"></span><div><b style="font-size:13px">${G.name}</b><div class="mut">${G.range} บาท/ลิตร</div></div></div>`).join('');
- $('big').innerHTML=`<div style="font-size:13px">${F.name} · ถ้ารัฐเลิกมาตรการ</div><b>${sg(F.gap)}</b><div style="font-size:12px">บาท/ลิตร (B − A เฉลี่ย 3 เดือน)<br>เติม 100 ลิตร จ่ายเพิ่ม ${Math.round(F.gap*100)} บาท</div>`}
+function side(){const F=D.fuel[S.f],p=P.fuel[S.f],av=a=>a.reduce((x,y)=>x+y)/a.length,mA=av(F.fc.map(r=>r.A)),mB=av(F.fc.map(r=>r.B)),fd=v=>v<0?`กองทุนน้ำมันอุดหนุน ${f2(-v)}`:`เก็บเงินเข้ากองทุนน้ำมัน ${f2(v)}`;
+ $('mdl').innerHTML=`<span class="av" style="background:${F.color};width:12px;height:12px;display:inline-block;vertical-align:-1px"></span> <b style="color:#fff;font-weight:500">${F.name}</b> · ขั้นที่ 1 ใช้โมเดล ${F.model}`;
+ $('abx').innerHTML=`<div><i class="tagA">A</i> <b>รัฐคงมาตรการ</b> = ใช้นโยบายเหมือนตอนนี้ต่อไป (โครงสร้างราคา 3 ธ.ค. 69): ${fd(p.fund_A)} บาท/ลิตร${p.disc_A?` และส่วนลด ${f2(-p.disc_A)} บาท/ลิตร`:''}</div>
+  <div><i class="tagB">B</i> <b>รัฐเลิกมาตรการ</b> = ไม่มีส่วนลด และเงินกองทุนกลับไปเท่าค่าเฉลี่ยปี 2568: ${fd(p.fund_B)} บาท/ลิตร</div>`;
+ $('fcl').innerHTML=F.fc.map(r=>`<div class="item"><span class="av" style="background:${F.color};display:grid;place-items:center;font-size:11px">${r.lab.split(' ')[0]}</span><div style="flex:1"><b style="font-size:13px">${F.name} · ${r.lab}</b>
+  <div class="ab"><span><i class="tagA">A</i> คงมาตรการ <b>${f2(r.A)}</b></span><span><i class="tagB">B</i> เลิกมาตรการ <b>${f2(r.B)}</b></span></div></div>
+  <div style="text-align:center"><span class="badge">${sg(r.B-r.A)}</span><div class="mut" style="font-size:10px;margin-top:2px">B − A</div></div></div>`).join('');
+ $('rng').innerHTML=Object.values(D.fuel).map(G=>`<div class="item"><span class="av" style="background:${G.color}"></span><div><b style="font-size:13px">${G.name}</b><div class="mut">${G.range} บาท/ลิตร (ต่ำสุด–สูงสุดของ A และ B)</div></div></div>`).join('');
+ $('big').innerHTML=`<div style="font-size:13px">${F.name} · ราคาเฉลี่ย ${D.fcper}</div><div class="two"><div><i class="tagA">A</i> ถ้ารัฐคงมาตรการ<b>${f2(mA)}</b>บาท/ลิตร</div><div><i class="tagB">B</i> ถ้ารัฐเลิกมาตรการ<b>${f2(mB)}</b>บาท/ลิตร</div></div>
+  <div style="font-size:12px">ถ้ารัฐเลิกมาตรการ ราคาจะ${F.gap>=0?'แพงขึ้น':'ถูกลง'}</div><b class="gap">${sg(F.gap)}</b><div style="font-size:12px">บาท/ลิตร (B − A) · เติม 100 ลิตร ${F.gap>=0?'จ่ายเพิ่ม':'จ่ายน้อยลง'} ${Math.abs(Math.round(F.gap*100))} บาท</div>`}
 
 /* ── ลองพยากรณ์เอง: สองขั้น ── */
 const M={brent:P.brent0,fx:P.fx0},U={};
